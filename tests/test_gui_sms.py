@@ -140,8 +140,10 @@ def test_send_desktop_notification_dbus():
     """Verify desktop notification dispatch via D-Bus interface."""
     mock_bus = MagicMock()
     mock_notify_iface = MagicMock()
-    with patch("dbus.SessionBus", return_value=mock_bus), \
-         patch("dbus.Interface", return_value=mock_notify_iface):
+    mock_dbus = MagicMock()
+    mock_dbus.SessionBus.return_value = mock_bus
+    mock_dbus.Interface.return_value = mock_notify_iface
+    with patch.dict("sys.modules", {"dbus": mock_dbus}):
         ok = send_desktop_notification("D-Bus Title", "D-Bus Body")
         assert ok is True
         mock_notify_iface.Notify.assert_called_once()

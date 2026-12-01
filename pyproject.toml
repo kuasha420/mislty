@@ -48,6 +48,12 @@ test = [
     "pytest>=7.0.0"
 ]
 
+[dependency-groups]
+dev = [
+    "PySide6>=6.5.0",
+    "pytest>=7.0.0"
+]
+
 [project.scripts]
 mislty = "mislty.cli.main:main"
 misltyd = "mislty.core.daemon:main"

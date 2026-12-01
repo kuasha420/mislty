@@ -4,6 +4,7 @@ Unit and integration tests for Polkit security policy and NetworkHelperClient.
 
 from pathlib import Path
 import subprocess
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
 import pytest
 
@@ -87,4 +88,23 @@ def test_network_helper_client_auth():
     client = NetworkHelperClient()
     assert client.helper_path.exists()
     assert client.is_polkit_available is True
-    assert client.check_auth() is True
+
+    ok_proc = subprocess.CompletedProcess(
+        args=["pkexec", str(client.helper_path), "check-auth"],
+        returncode=0,
+        stdout='{"status": "authorized", "euid": 0}',
+        stderr="",
+    )
+    with patch("mislty.net.helper_client.subprocess.run", return_value=ok_proc) as mock_run:
+        assert client.check_auth() is True
+        expected_cmd = (
+            [str(client.helper_path), "check-auth"]
+            if client.is_root
+            else ["pkexec", str(client.helper_path), "check-auth"]
+        )
+        mock_run.assert_called_once_with(
+            expected_cmd,
+            capture_output=True,
+            text=True,
+            timeout=10.0,
+        )
